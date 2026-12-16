@@ -66,16 +66,30 @@ after changing anything in `src/`. To work in Android Studio instead:
 
 ### CI
 
-Every push to `master` (or `main`) runs
+Every push to `main` runs
 [`.github/workflows/android.yml`](.github/workflows/android.yml), which
-builds the same debug APK and attaches it to the run as a downloadable
-artifact (kept 30 days). It can also be started by hand from the Actions
-tab.
+builds a signed release APK and publishes it as a
+[GitHub Release](https://github.com/drjaeger/tile-health-app/releases)
+(`v1.0.<run number>`). It can also be started by hand from the Actions tab;
+a build of any other branch attaches the APK to the run instead of
+releasing it.
+
+Releases are signed with one fixed key (repo secrets
+`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD`), so each update
+installs over the previous one. If that key is ever replaced, the app has
+to be uninstalled once before the next update will install.
+
+### Keeping the tablet up to date
+
+Install [Obtainium](https://github.com/ImranR98/Obtainium) on the tablet
+and add `https://github.com/drjaeger/tile-health-app` as an app. It picks
+up each new release and updates Tile in place.
 
 ## Art and icons
 
 - Launcher icon, splash screens and favicon: `python3 scripts/gen_icon.py`
   (needs Pillow). Edit the script rather than the generated PNGs.
 - Dealer chip and the crown's shine: `python3 scripts/gen_badges.py`.
+- Report-an-issue QR code: `python3 scripts/gen_qr.py` (standard library only).
 - Third-party art and fonts are credited in the app (Settings → Credits)
   and in `public/icons/CREDITS.txt` / `public/watermarks/CREDITS.txt`.

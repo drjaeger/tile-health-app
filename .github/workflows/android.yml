@@ -1,7 +1,13 @@
-# Builds the Android debug APK on every push to main, or on demand: Actions
+# Builds a signed release APK on every push to main, or on demand: Actions
 # tab -> "Android build" -> "Run workflow" (any branch), or from a terminal:
 #   gh workflow run android.yml --ref <branch>
-# The APK is attached to the run as a downloadable artifact.
+# Builds of main are published as a GitHub Release (tag v1.0.<run number>)
+# with the APK attached — that's what Obtainium on the tablet watches.
+# Builds of any other branch only attach the APK to the run as an artifact.
+#
+# Signing: the repo secrets ANDROID_KEYSTORE_BASE64 (a base64 PKCS12 file,
+# key alias "tile") and ANDROID_KEYSTORE_PASSWORD. Every release must use
+# the same key, or Android refuses to install it over the previous one.
 name: Android build
 
 on:
@@ -13,6 +19,9 @@ on:
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: write # create the release
 
 jobs:
   apk:
@@ -45,14 +54,42 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build signed release APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/tile-release.p12"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          ./gradlew assembleRelease --no-daemon
+          rm "$ANDROID_KEYSTORE_PATH"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/tile-${BUILD_NUMBER}.apk"
+
+      # Fails the run if the APK came out unsigned (e.g. a secret missing),
+      # rather than publishing something the tablet can't install.
+      - name: Verify signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$RUNNER_TEMP/tile-${{ github.run_number }}.apk"
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.${{ github.run_number }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP/tile-${{ github.run_number }}.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Tile $TAG" \
+            --notes "$(git log -1 --pretty=%B "$GITHUB_SHA")"
 
       - name: Upload APK
+        if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: tile-apk-${{ github.run_number }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/tile-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 30
