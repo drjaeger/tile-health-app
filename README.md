@@ -30,11 +30,10 @@ everything runs and is saved locally on the device.
 - **Two styles:** Retro (arcade neon) and Dungeon (mossy stone and torch
   light).
 - Haptic feedback, game timer, and tablet-friendly native behavior: keeps
-  the screen awake, locks to landscape, pins the app so a stray swipe
-  doesn't leave it. Fonts are bundled, so it works fully offline.
+  the screen awake, locks to landscape. Fonts are bundled, so it works fully offline.
 
 The center clock opens Settings (players, starting life, style, badges,
-reset, credits).
+reset, credits, report an issue).
 
 ## Development
 

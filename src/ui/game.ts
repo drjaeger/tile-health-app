@@ -668,15 +668,16 @@ export function renderGameScreen(root: HTMLElement) {
     text.textContent = "Commander Damage";
     face.appendChild(text);
 
-    // No tap-to-close here on purpose — closing this view now only happens
-    // via the center "Back" button or a swipe, never an accidental tap on
-    // the field itself.
-    attachGestureZone(
-      face,
-      swipeHandlers(view, rotation, (dir) =>
+    // Swipe it away, or just tap it — a tap does the same as the center
+    // "Back" button.
+    attachGestureZone(face, {
+      ...swipeHandlers(view, rotation, (dir) =>
         transitionView(view, playerId, rotation, dir, () => (commanderViewFor = null))
-      )
-    );
+      ),
+      onTap: () => {
+        if (!swipesBlocked()) closeAllPanels();
+      },
+    });
   }
 
   type CommanderSlotRegion = "left-half" | "right-half" | "full";

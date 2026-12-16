@@ -1,6 +1,7 @@
-# Builds the Android debug APK on every push to the main branch (the repo's
-# branch is currently `master`; `main` is listed too so a later rename keeps
-# working). The APK is attached to the run as a downloadable artifact.
+# Builds the Android debug APK on every push to main, or on demand: Actions
+# tab -> "Android build" -> "Run workflow" (any branch), or from a terminal:
+#   gh workflow run android.yml --ref <branch>
+# The APK is attached to the run as a downloadable artifact.
 name: Android build
 
 on:

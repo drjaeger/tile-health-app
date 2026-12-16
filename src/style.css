@@ -1184,6 +1184,10 @@ h1, h2, h3 {
   background: color-mix(in srgb, var(--bg-deep) 97%, transparent);
   padding: 10px;
   overflow-y: auto;
+  /* The panel is swiped away like the commander-announce face — without
+     this, a touchscreen claims the drag as a scroll of this overflow box
+     and cancels the swipe before it can commit. */
+  touch-action: none;
 }
 
 .panel-title {
@@ -1240,11 +1244,20 @@ h1, h2, h3 {
   padding-top: 8px;
 }
 
-/* Standalone full-width button under Reset Game (.dialog-btn is flex:1
-   for side-by-side rows, which a block-level button ignores anyway). */
-.settings-credits-btn {
-  width: 100%;
+/* Credits + Report Issue, side by side under Reset Game (.dialog-btn is
+   flex:1, so the two split the row evenly). */
+.settings-footer-row {
+  display: flex;
+  gap: 10px;
   margin-top: 10px;
+}
+
+/* An <a>, not a <button> — match the button's text layout. */
+.settings-issues-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /* Body font, not the h3 title font — Press Start 2P headings shouted as

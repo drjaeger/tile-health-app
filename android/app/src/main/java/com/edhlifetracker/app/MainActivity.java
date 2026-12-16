@@ -33,23 +33,6 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        // Screen pinning ("lock task"): keeps this app in the foreground so
-        // the usual edge-swipe-to-home gesture can't casually minimize it
-        // mid-game. No special permission/device-owner setup is required —
-        // on first call Android shows its own one-time "pin this app?"
-        // system prompt; afterwards leaving requires the OS's unpin gesture
-        // (hold Back + Recents, or on gesture nav: swipe up and hold).
-        try {
-            startLockTask();
-        } catch (Exception e) {
-            // Some OEM skins/MDM policies disallow lock task mode — the app
-            // still runs normally, it's just not pinned.
-        }
-    }
-
     private void goEdgeToEdge() {
         Window window = getWindow();
         WindowCompat.setDecorFitsSystemWindows(window, false);
