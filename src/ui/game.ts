@@ -62,7 +62,7 @@ function toLocalVector(dx: number, dy: number, rotation: number): [number, numbe
   }
 }
 
-const DELTA_HOLD_MS = 1300;
+const DELTA_HOLD_MS = 2600;
 
 // Every state change does a full re-render, which recreates the badge <img>
 // from scratch — a fresh element restarts its CSS animation at 0%. Phasing

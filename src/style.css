@@ -1252,12 +1252,44 @@ h1, h2, h3 {
   margin-top: 10px;
 }
 
-/* An <a>, not a <button> — match the button's text layout. */
-.settings-issues-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
+/* ---------- Report an issue (QR code) ---------- */
+
+.report-issue-hint,
+.report-issue-sub {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-dim);
+}
+
+.report-issue-hint {
+  font-size: 1rem;
+}
+
+.report-issue-sub {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* The SVG carries its own white quiet zone, so no padding/background here.
+   Sized off the viewport so it stays scannable on a tablet without
+   overflowing a short landscape screen. */
+.report-issue-qr {
+  display: block;
+  align-self: center;
+  width: min(60vmin, 260px);
+  margin: 14px auto 8px;
+  border: 3px solid var(--border-dark);
+}
+
+.report-issue-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.report-issue-close {
+  margin-top: 18px;
 }
 
 /* Body font, not the h3 title font — Press Start 2P headings shouted as

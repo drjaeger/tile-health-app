@@ -6,9 +6,8 @@ import { openOverlay } from "./overlay";
 import { openConfirm } from "./confirm";
 import { openArrangementScreen } from "./arrangement";
 import { openCredits } from "./credits";
+import { openReportIssue } from "./reportIssue";
 import { BADGES, BADGE_KEYS, isBadgeEnabled, toggleBadgeEnabled, clearTableBadges } from "../badgeStore";
-
-const ISSUES_URL = "https://github.com/drjaeger/tile-health-app/issues";
 
 export function openSettings() {
   const state = gameStore.getState();
@@ -160,17 +159,13 @@ export function openSettings() {
     creditsBtn.textContent = "Credits";
     creditsBtn.addEventListener("click", openCredits);
 
-    // A plain link rather than window.open: in the Android WebView,
-    // Capacitor hands navigation to an outside host off to the system
-    // browser, so the app itself stays put.
-    const issuesLink = document.createElement("a");
-    issuesLink.className = "dialog-btn settings-issues-btn";
-    issuesLink.href = ISSUES_URL;
-    issuesLink.target = "_blank";
-    issuesLink.rel = "noopener noreferrer";
-    issuesLink.textContent = "Report Issue";
+    // Also opens on top of Settings.
+    const issueBtn = document.createElement("button");
+    issueBtn.className = "dialog-btn";
+    issueBtn.textContent = "Report Issue";
+    issueBtn.addEventListener("click", openReportIssue);
 
-    footerRow.append(creditsBtn, issuesLink);
+    footerRow.append(creditsBtn, issueBtn);
     contentEl.appendChild(footerRow);
   }
 
